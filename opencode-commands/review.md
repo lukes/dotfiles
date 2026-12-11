@@ -28,7 +28,26 @@ For each finding:
 
 ### Posting feedback to the MR
 
-When you come to post merge request review feedback, always do it as DRAFT comments on the merge request.
+When you come to post merge request review feedback, always do it as DRAFT comments on the merge request,
+only the findings I approved, using this script. Don't look for MCP tools or call the API yourself.
+
+1. Write the approved comments to a JSON file in your temp directory. Each entry is one of:
+   - `{"file": "<path>", "line": <n>, "body": "..."}` for a line in the new file (added or unchanged, inside or outside the diff hunks)
+   - `{"file": "<path>", "old_line": <n>, "body": "..."}` for a removed line
+   - `{"body": "..."}` for a general comment
+   - `{"discussion_id": "<id>", "body": "..."}` for a reply to an existing thread
+
+   Line numbers are the file's own numbers at the MR head (base, for `old_line`). The script works out the matching
+   old and new line numbers. For a GitLab suggestion, add `"suggestion": "<replacement text>"` (`""` deletes the
+   line), plus `"above"` and `"below"` to replace that many extra lines around `line`. Leave the suggestion block out
+   of `body`: the script writes it.
+2. `python3 ~/.config/opencode/scripts/mr_draft_notes.py post <MR URL> <file> --dry-run`. Check that each line
+   marked `>` is the one you mean, and fix any style ERROR the script reports.
+3. Run it again without `--dry-run`. It skips any comment already posted as a draft or published comment, so it's
+   safe to re-run, but never post again to test the script.
+
+`mr_draft_notes.py list <MR URL>` shows my pending drafts, and `mr_draft_notes.py delete <MR URL> <id>...` removes
+ones you created by mistake. Tell me the draft IDs you posted.
 
 Use one of the following as headings:
 
